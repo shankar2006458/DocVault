@@ -350,6 +350,7 @@
   }
   .doc-row:active { transform: scale(.985); }
   .doc-row-thumb {
+    position: relative;
     width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
     background: #0C0E14; flex-shrink: 0;
   }
@@ -1551,6 +1552,372 @@
   .install-dismiss:active { transform: scale(.9); background: rgba(255,255,255,.1); }
   .install-dismiss svg { width: 13px; height: 13px; }
 
+  /* ---------- Lock Screen enhancements ---------- */
+  #lockScreen {
+    padding: 32px 20px;
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+
+  .lock-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(80% 60% at 50% 18%, rgba(109,106,248,.14), transparent 60%),
+      radial-gradient(60% 55% at 50% 82%, rgba(52,211,153,.07), transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .lock-content {
+    position: relative;
+    z-index: 1;
+    margin: auto 0;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lock-badge {
+    width: 72px; height: 72px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(109,106,248,.34), rgba(109,106,248,.08));
+    border: 1px solid rgba(109,106,248,.36);
+    color: #B7B5FF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    box-shadow:
+      0 20px 50px -12px rgba(109,106,248,.55),
+      inset 0 1px 0 rgba(255,255,255,.12);
+    position: relative;
+  }
+  .lock-badge::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 28px;
+    background: radial-gradient(circle, rgba(109,106,248,.22), transparent 70%);
+    z-index: -1;
+    opacity: .65;
+  }
+  .lock-badge svg { width: 30px; height: 30px; }
+
+  .lock-title {
+    font-size: 19px;
+    font-weight: 600;
+    color: #F0F2F8;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .lock-sub {
+    font-size: 13px;
+    color: #7A8296;
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  .lock-dots {
+    display: flex;
+    gap: 12px;
+    margin: 26px 0 8px;
+  }
+  .lock-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .lock-dot.filled {
+    background: #A6A4FF;
+    border-color: #A6A4FF;
+    box-shadow: 0 0 12px rgba(109,106,248,.65);
+  }
+  .lock-dot.error {
+    background: #F87171;
+    border-color: #F87171;
+    box-shadow: 0 0 12px rgba(248,113,113,.65);
+  }
+
+  .lock-error {
+    font-size: 12.5px;
+    color: #F87171;
+    min-height: 18px;
+    text-align: center;
+    margin: 4px 0 8px;
+    transition: opacity .2s ease;
+  }
+  .lock-error.hidden { opacity: 0; }
+
+  @keyframes lockShake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+  }
+  .lock-shake {
+    animation: lockShake 420ms cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  .lock-attempts {
+    display: none;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(248,113,113,.12);
+    border: 1px solid rgba(248,113,113,.24);
+    color: #F87171;
+    font-size: 11px;
+    font-weight: 500;
+    align-items: center;
+    gap: 5px;
+  }
+  .lock-attempts.show { display: inline-flex; }
+  .lock-attempts svg { width: 12px; height: 12px; }
+
+  .lock-numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+    margin-top: 8px;
+    transition: opacity .2s ease;
+  }
+  .num-key {
+    height: 58px;
+    border-radius: 15px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    color: #E7E9F0;
+    font-size: 22px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .12s ease, background .12s ease, filter .12s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .num-key:active { transform: scale(.94); background: rgba(255,255,255,.09); }
+  .num-key.fn { font-size: 16px; color: #8B93A6; }
+  .num-key.fn svg { width: 20px; height: 20px; }
+
+  .num-key.submit {
+    background: linear-gradient(180deg, #6D6AF8, #5A57E0);
+    border-color: rgba(255,255,255,.12);
+    color: #fff;
+    box-shadow: 0 6px 16px -8px rgba(109,106,248,.9);
+  }
+  .num-key.submit:disabled {
+    background: rgba(255,255,255,.04);
+    border-color: rgba(255,255,255,.07);
+    color: #3E4452;
+    box-shadow: none;
+  }
+  .num-key.submit:not(:disabled):active {
+    transform: scale(.94);
+    filter: brightness(.94);
+  }
+
+  .lock-bio-btn {
+    margin-top: 14px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: rgba(109,106,248,.1);
+    border: 1px solid rgba(109,106,248,.24);
+    color: #B7B5FF;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .16s ease, background .16s ease;
+  }
+  .lock-bio-btn:active { transform: scale(.96); background: rgba(109,106,248,.16); }
+  .lock-bio-btn svg { width: 16px; height: 16px; }
+
+  .lock-foot {
+    margin-top: 22px;
+    font-size: 11px;
+    color: #5E6678;
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  /* ---------- PIN modal ---------- */
+  .pin-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    background: rgba(0,0,0,0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: background .28s ease;
+    overflow-y: auto;
+  }
+  .pin-modal-backdrop.open {
+    background: rgba(0,0,0,.74);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .pin-modal {
+    width: 100%;
+    max-width: 340px;
+    background: #12151C;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 26px;
+    padding: 24px 20px 18px;
+    transform: scale(.92);
+    opacity: 0;
+    transition: transform .28s cubic-bezier(.32,.72,0,1), opacity .22s ease;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.9);
+    position: relative;
+    margin: auto;
+  }
+  .pin-modal-backdrop.open .pin-modal {
+    transform: scale(1);
+    opacity: 1;
+  }
+  .pin-modal-close {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 30px; height: 30px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.07);
+    color: #8B93A6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .16s ease, background .16s ease;
+  }
+  .pin-modal-close:active { transform: scale(.9); background: rgba(255,255,255,.1); }
+  .pin-modal-close svg { width: 14px; height: 14px; }
+
+  .pin-modal-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(109,106,248,.28), rgba(109,106,248,.08));
+    border: 1px solid rgba(109,106,248,.32);
+    color: #A6A4FF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .pin-modal-icon svg { width: 22px; height: 22px; }
+
+  .pin-modal-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: #F0F2F8;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .pin-modal-sub {
+    text-align: center;
+    font-size: 12.5px;
+    color: #7A8296;
+    margin: 6px 0 0;
+    line-height: 1.5;
+  }
+
+  .pin-modal-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0 6px;
+  }
+
+  .pin-modal-error {
+    min-height: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: #F87171;
+    margin: 0 0 4px;
+  }
+
+  .pin-numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 260px;
+    margin: 4px auto 0;
+  }
+  .pin-numpad .num-key {
+    height: 52px;
+    font-size: 20px;
+    border-radius: 13px;
+  }
+
+  .pin-modal-cancel {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    color: #7A8296;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: color .16s ease;
+  }
+  .pin-modal-cancel:active { color: #B7B5FF; }
+
+  /* ---------- Anti-capture deterrents ---------- */
+  body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Allow selection inside inputs/textareas so forms still work */
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  /* Prevent long-press "Save image" on document thumbnails */
+  .doc-thumb img, .doc-row-thumb img, .fav-card-thumb img,
+  #vImgFront, #vImgBack, .upload-preview img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  /* ---------- Watermark on document thumbnails ---------- */
+  .doc-thumb::after,
+  .doc-row-thumb::after,
+  .fav-card-thumb::after {
+    content: 'DocVault';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.14);
+    transform: rotate(-24deg);
+    pointer-events: none;
+    user-select: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   }
@@ -2077,78 +2444,332 @@
 
     const bioAvailable = LS.get('biometric', false) && !!window.PublicKeyCredential;
 
+    /* Determine how many dots / digits to expect */
+    const cfgNow = getPinConfig();
+    const knownLen = cfgNow && cfgNow.length ? cfgNow.length : null;
+    const isFixed = !!knownLen;             /* fixed when length is known */
+    const dotCount = knownLen || 6;         /* max dots created in DOM */
+    const maxDigits = knownLen || 6;
+    const minSubmit = knownLen || 4;
+
+    const dotsHTML = Array(dotCount).fill(0)
+      .map(() => '<span class="lock-dot"></span>').join('');
+
     const el = document.createElement('div');
     el.id = 'lockScreen';
     el.innerHTML = `
-      <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6"
-           style="background:rgba(109,106,248,.14);border:1px solid rgba(109,106,248,.28)">
-        <i data-lucide="lock" style="width:26px;height:26px;color:#A6A4FF"></i>
+      <div class="lock-glow"></div>
+      <div class="lock-content">
+        <div class="lock-badge"><i data-lucide="lock"></i></div>
+        <h2 class="lock-title">DocVault is locked</h2>
+        <p class="lock-sub">Enter your PIN to continue</p>
+
+        <div id="lockDots" class="lock-dots">${dotsHTML}</div>
+
+        <p id="lockErr" class="lock-error hidden"></p>
+        <p id="lockAttempts" class="lock-attempts"></p>
+
+        <div id="lockNumpad" class="lock-numpad">
+          <button type="button" class="num-key" data-num="1">1</button>
+          <button type="button" class="num-key" data-num="2">2</button>
+          <button type="button" class="num-key" data-num="3">3</button>
+          <button type="button" class="num-key" data-num="4">4</button>
+          <button type="button" class="num-key" data-num="5">5</button>
+          <button type="button" class="num-key" data-num="6">6</button>
+          <button type="button" class="num-key" data-num="7">7</button>
+          <button type="button" class="num-key" data-num="8">8</button>
+          <button type="button" class="num-key" data-num="9">9</button>
+          <button type="button" class="num-key fn" data-lock-del aria-label="Backspace">
+            <i data-lucide="delete"></i>
+          </button>
+          <button type="button" class="num-key" data-num="0">0</button>
+          <button type="button" class="num-key fn submit" data-lock-submit aria-label="Unlock" disabled>
+            <i data-lucide="check"></i>
+          </button>
+        </div>
+
+        ${bioAvailable ? `
+        <button type="button" class="lock-bio-btn" data-lock-bio>
+          <i data-lucide="fingerprint"></i>
+          <span>Use biometrics</span>
+        </button>` : ''}
+
+        <p class="lock-foot">
+          This PIN locks the interface only. It does not encrypt your documents.
+        </p>
+        <p class="lock-foot">
+          Developed By ~ Shankar Prasad Pyke
+        </p>
       </div>
-      <h2 class="text-[17px] font-semibold">DocVault is locked</h2>
-      <p class="text-[13px] text-slate-500 mt-1 mb-7">Enter your PIN to continue</p>
-
-      <input id="lockPin" class="pin-input" type="password" inputmode="numeric"
-             pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••">
-      <p id="lockErr" class="text-[12px] text-rose-400 mt-3 h-4"></p>
-
-      <button id="unlockBtn" class="btn-primary w-full max-w-[280px] mt-2">Unlock</button>
-      ${bioAvailable ? '<button id="bioBtn" class="btn-ghost w-full max-w-[280px] mt-2">Use biometrics</button>' : ''}
-
-      <p class="text-[11px] text-slate-600 mt-8 max-w-[280px] text-center leading-relaxed">
-        This PIN locks the interface only. It does not encrypt your documents.
-      </p>
     `;
 
     document.body.appendChild(el);
     icons();
 
-    const input = $('#lockPin');
+    const dotsWrap = $('#lockDots');
+    const dots = $$('#lockDots .lock-dot');
     const errEl = $('#lockErr');
-    const btn = $('#unlockBtn');
+    const attemptsEl = $('#lockAttempts');
+    const numpad = $('#lockNumpad');
+    const submitBtn = el.querySelector('[data-lock-submit]');
+    const bioBtn = el.querySelector('[data-lock-bio]');
 
-    setTimeout(() => input.focus(), 150);
+    let pinValue = '';
+    let checking = false;
 
-    const attempt = async () => {
-      const pin = input.value.trim();
-      if (pin.length < 4) { errEl.textContent = 'Enter your 4–6 digit PIN.'; return; }
+    /* ---- Restore lockout state from localStorage ---- */
+    const saved = LS.get('pinLockout', null) || {};
+    let attempts = saved.attempts || 0;
+    let lockedOutUntil = saved.until || 0;
+    let lockedOut = false;
+    let countdownTimer = null;
 
+    if (lockedOutUntil > Date.now()) {
+      lockedOut = true;
+    } else if (attempts >= 5) {
+      /* Lockout expired while the app was closed — reset cleanly */
+      attempts = 0;
+      lockedOutUntil = 0;
+      LS.remove('pinLockout');
+    }
+
+    /* ---- UI state helpers ---- */
+
+    function refreshState() {
+      const len = pinValue.length;
+      const visibleCount = isFixed ? dotCount : Math.max(4, len);
+      dots.forEach((d, i) => {
+        d.style.display = i < visibleCount ? '' : 'none';
+        d.classList.toggle('filled', i < len);
+      });
+      if (submitBtn) submitBtn.disabled = len < minSubmit || lockedOut || checking;
+    }
+
+    function clearError() {
       errEl.textContent = '';
-      btn.disabled = true;
-      btn.textContent = 'Checking…';
+      errEl.classList.add('hidden');
+      dots.forEach(d => d.classList.remove('error'));
+    }
+
+    function showError(msg) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+      dots.forEach(d => d.classList.add('error'));
+      if (dotsWrap) {
+        dotsWrap.classList.remove('lock-shake');
+        void dotsWrap.offsetWidth;
+        dotsWrap.classList.add('lock-shake');
+      }
+      setTimeout(() => dots.forEach(d => d.classList.remove('error')), 800);
+    }
+
+    /* ---- Live lockout countdown ---- */
+
+    function stopCountdown() {
+      if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
+    }
+
+    function startCountdown() {
+      stopCountdown();
+
+      function tick() {
+        if (!el.isConnected) { stopCountdown(); return; }
+
+        const remaining = Math.ceil((lockedOutUntil - Date.now()) / 1000);
+
+        if (remaining <= 0) {
+          /* Lockout expired — re-enable everything */
+          lockedOut = false;
+          attempts = 0;
+          lockedOutUntil = 0;
+          LS.remove('pinLockout');
+          attemptsEl.classList.remove('show');
+          attemptsEl.innerHTML = '';
+          if (numpad) { numpad.style.pointerEvents = ''; numpad.style.opacity = ''; }
+          clearError();
+          refreshState();
+          return;
+        }
+
+        attemptsEl.classList.add('show');
+        attemptsEl.innerHTML =
+          `<i data-lucide="clock"></i><span>Try again in ${remaining}s</span>`;
+        icons();
+        countdownTimer = setTimeout(tick, 250);
+      }
+
+      tick();
+    }
+
+    /* ---- Submit attempt ---- */
+
+    async function attempt() {
+      if (lockedOut || checking || bioChecking) return;
+      if (pinValue.length < minSubmit) {
+        showError(minSubmit === maxDigits
+          ? 'Enter your ' + minSubmit + '-digit PIN.'
+          : 'PIN must be ' + minSubmit + ' to ' + maxDigits + ' digits.');
+        return;
+      }
+
+      clearError();
+      checking = true;
+      refreshState();
+
+      if (numpad) { numpad.style.pointerEvents = 'none'; numpad.style.opacity = '.45'; }
       await new Promise(r => setTimeout(r, 20));
 
       const cfg = getPinConfig();
-      const hash = await derivePinHashAsync(pin, cfg.salt);
+      const hash = await derivePinHashAsync(pinValue, cfg.salt);
 
-      btn.disabled = false;
-      btn.textContent = 'Unlock';
+      checking = false;
+      if (numpad) { numpad.style.pointerEvents = ''; numpad.style.opacity = ''; }
 
       if (hash === cfg.hash) {
-        input.value = '';
+        /* Success — clean up and unlock */
+        pinValue = '';
+        stopCountdown();
+        LS.remove('pinLockout');
         el.remove();
         state.lastActive = Date.now();
-      } else {
-        errEl.textContent = 'Incorrect PIN. Please try again.';
-        input.value = '';
-        input.focus();
+        return;
       }
-    };
 
-    btn.addEventListener('click', attempt);
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') attempt(); });
+      /* Wrong PIN */
+      attempts++;
+      pinValue = '';
+      refreshState();
 
-    const bioBtn = $('#bioBtn');
-    if (bioBtn) {
-      bioBtn.addEventListener('click', async () => {
-        try {
-          const ok = await verifyBiometric();
-          if (ok) { el.remove(); state.lastActive = Date.now(); }
-          else errEl.textContent = 'Biometric verification failed.';
-        } catch (e) {
-          errEl.textContent = 'Biometric verification unavailable. Use your PIN.';
+      if (attempts >= 5) {
+        lockedOut = true;
+        lockedOutUntil = Date.now() + 30000;
+        LS.set('pinLockout', { attempts: attempts, until: lockedOutUntil });
+
+        showError('Too many attempts. Locked for 30 seconds.');
+        if (numpad) { numpad.style.pointerEvents = 'none'; numpad.style.opacity = '.35'; }
+        startCountdown();
+      } else {
+        LS.set('pinLockout', { attempts: attempts, until: 0 });
+        const remaining = 5 - attempts;
+        showError('Incorrect PIN · ' + remaining + ' attempt' + (remaining === 1 ? '' : 's') + ' remaining');
+      }
+
+      refreshState();
+    }
+
+    /* ---- Numpad clicks ---- */
+
+    if (numpad) {
+      numpad.addEventListener('click', (e) => {
+        if (lockedOut || checking) return;
+
+        const numBtn = e.target.closest('[data-num]');
+        if (numBtn) {
+          if (pinValue.length < maxDigits) {
+            pinValue += numBtn.dataset.num;
+            refreshState();
+            clearError();
+          }
+          return;
         }
+
+        const delBtn = e.target.closest('[data-lock-del]');
+        if (delBtn) {
+          pinValue = pinValue.slice(0, -1);
+          refreshState();
+          clearError();
+          return;
+        }
+
+        const subBtn = e.target.closest('[data-lock-submit]');
+        if (subBtn) { attempt(); return; }
       });
     }
+
+    /* ---- Biometric ---- */
+
+    let bioChecking = false;
+
+    async function tryBiometricUnlock(isManual) {
+      if (checking || bioChecking) return;
+      bioChecking = true;
+
+      try {
+        const ok = await verifyBiometric();
+        bioChecking = false;
+
+        if (ok) {
+          pinValue = '';
+          stopCountdown();
+          LS.remove('pinLockout');
+          el.remove();
+          state.lastActive = Date.now();
+          return;
+        }
+
+        if (isManual) showError('Biometric verification failed.');
+      } catch (e) {
+        bioChecking = false;
+
+        if (isManual) {
+          if (e && e.name === 'NotAllowedError') {
+            showError('Tap the biometric button to try again.');
+          } else {
+            showError('Biometric unavailable. Use your PIN.');
+          }
+        }
+        /* If auto-triggered and failed/canceled → silent fallback to PIN */
+      }
+    }
+
+    if (bioBtn) {
+      bioBtn.addEventListener('click', () => tryBiometricUnlock(true));
+    }
+
+    /* ---- Keyboard support ---- */
+
+    function onKeydown(e) {
+      if (!el.isConnected) { document.removeEventListener('keydown', onKeydown); return; }
+      if (lockedOut || checking) return;
+
+      if (e.key >= '0' && e.key <= '9') {
+        if (pinValue.length < maxDigits) {
+          pinValue += e.key;
+          refreshState();
+          clearError();
+        }
+        e.preventDefault();
+      } else if (e.key === 'Backspace') {
+        pinValue = pinValue.slice(0, -1);
+        refreshState();
+        clearError();
+        e.preventDefault();
+      } else if (e.key === 'Enter') {
+        attempt();
+        e.preventDefault();
+      }
+    }
+    document.addEventListener('keydown', onKeydown);
+
+    /* ---- Auto-trigger biometric on lock screen open ---- */
+    if (bioAvailable) {
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        if (checking || bioChecking) return;
+        tryBiometricUnlock(false);
+      }, 350);
+    }
+
+    /* ---- Resume lockout UI if lockout was active on load ---- */
+
+    if (lockedOut) {
+      errEl.textContent = 'Too many attempts. Please wait.';
+      errEl.classList.remove('hidden');
+      if (numpad) { numpad.style.pointerEvents = 'none'; numpad.style.opacity = '.35'; }
+      startCountdown();
+    }
+
+    refreshState();
   }
 
   /* ---- WebAuthn-ish platform authenticator (client-side only) ---- */
@@ -5192,46 +5813,214 @@
      22. SETTINGS ACTIONS
      ========================================================= */
 
-  function promptPin(title, subtitle, confirmLabel) {
+  function promptPin(title, subtitle, confirmLabel, opts = {}) {
     return new Promise((resolve) => {
       let settled = false;
-      const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+      const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
 
-      const sheet = openSheet({
-        html: `
-          <h3 class="text-[16px] font-semibold">${esc(title)}</h3>
-          <p class="text-[12.5px] text-slate-400 mt-1.5">${esc(subtitle)}</p>
+      /* Expected PIN length: fixed (Confirm / Current) or free (Create / New) */
+      const isFixed    = !!opts.length;
+      const dotCount   = opts.length || 6;   /* max dots created in DOM */
+      const maxDigits  = dotCount;            /* cannot type more than this */
+      const minSubmit  = opts.length || 4;    /* submit enables at this length */
 
-          <input id="pinA" class="pin-input mt-5" type="password" inputmode="numeric"
-                 maxlength="6" placeholder="••••" autocomplete="off"
-                 style="width:100%;font-size:20px;letter-spacing:.35em">
-          <p class="field-error" id="pinErr"></p>
+      /* In free mode we always create 6 dots; visibility is toggled in refreshState */
+      const dotsHTML = Array(dotCount).fill(0)
+        .map(() => '<span class="lock-dot"></span>').join('');
 
-          <div class="flex gap-3 mt-5">
-            <button data-act="cancel" class="btn-ghost flex-1">Cancel</button>
-            <button data-act="ok" class="btn-primary flex-1">${esc(confirmLabel)}</button>
-          </div>`,
-        onMount(el, close) {
-          const input = el.querySelector('#pinA');
-          setTimeout(() => input.focus(), 200);
+      const el = document.createElement('div');
+      el.className = 'pin-modal-backdrop';
+      el.innerHTML = `
+        <div class="pin-modal" role="dialog" aria-modal="true">
+          <button class="pin-modal-close" data-pin-cancel type="button" aria-label="Cancel">
+            <i data-lucide="x"></i>
+          </button>
 
-          el.querySelector('[data-act="cancel"]').onclick = () => { close(); done(null); };
-          el.querySelector('[data-act="ok"]').onclick = () => {
-            const v = input.value.trim();
-            if (!/^\d{4,6}$/.test(v)) {
-              el.querySelector('#pinErr').textContent = 'PIN must be 4 to 6 digits.';
-              return;
-            }
-            close();
-            done(v);
-          };
-          input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') el.querySelector('[data-act="ok"]').click();
-          });
+          <div class="pin-modal-icon"><i data-lucide="lock"></i></div>
+          <h3 class="pin-modal-title">${esc(title)}</h3>
+          <p class="pin-modal-sub">${esc(subtitle)}</p>
+
+          <div class="pin-modal-dots" data-pin-dots>${dotsHTML}</div>
+
+          <p class="pin-modal-error" data-pin-error></p>
+
+          <div class="pin-numpad" data-pin-numpad>
+            <button type="button" class="num-key" data-num="1">1</button>
+            <button type="button" class="num-key" data-num="2">2</button>
+            <button type="button" class="num-key" data-num="3">3</button>
+            <button type="button" class="num-key" data-num="4">4</button>
+            <button type="button" class="num-key" data-num="5">5</button>
+            <button type="button" class="num-key" data-num="6">6</button>
+            <button type="button" class="num-key" data-num="7">7</button>
+            <button type="button" class="num-key" data-num="8">8</button>
+            <button type="button" class="num-key" data-num="9">9</button>
+            <button type="button" class="num-key fn" data-pin-del aria-label="Backspace">
+              <i data-lucide="delete"></i>
+            </button>
+            <button type="button" class="num-key" data-num="0">0</button>
+            <button type="button" class="num-key fn submit" data-pin-submit disabled aria-label="${esc(confirmLabel)}">
+              <i data-lucide="check"></i>
+            </button>
+          </div>
+
+          <button class="pin-modal-cancel" data-pin-cancel type="button">Cancel</button>
+        </div>
+      `;
+
+      document.body.appendChild(el);
+      icons();
+      requestAnimationFrame(() => el.classList.add('open'));
+
+      const dotsWrap = el.querySelector('[data-pin-dots]');
+      const dots = $$('[data-pin-dots] .lock-dot', el);
+      const errorEl = el.querySelector('[data-pin-error]');
+      const numpad = el.querySelector('[data-pin-numpad]');
+      const submitBtn = el.querySelector('[data-pin-submit]');
+
+      let pinValue = '';
+      let submitting = false;
+      let closed = false;
+
+      function refreshState() {
+        /* Fixed mode: always show all `dotCount` dots.
+           Free mode: show 4 dots minimum, grow to 5 / 6 as the user types. */
+        const visibleCount = isFixed ? dotCount : Math.max(4, pinValue.length);
+        dots.forEach((d, i) => {
+          d.style.display = i < visibleCount ? '' : 'none';
+          d.classList.toggle('filled', i < pinValue.length);
+        });
+        submitBtn.disabled = pinValue.length < minSubmit || submitting;
+        if (numpad) {
+          numpad.style.pointerEvents = submitting ? 'none' : '';
+          numpad.style.opacity = submitting ? '.5' : '';
         }
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        dots.forEach(d => d.classList.add('error'));
+        dotsWrap.classList.remove('lock-shake');
+        void dotsWrap.offsetWidth;
+        dotsWrap.classList.add('lock-shake');
+        setTimeout(() => dots.forEach(d => d.classList.remove('error')), 800);
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        dots.forEach(d => d.classList.remove('error'));
+      }
+
+      async function submit() {
+        if (submitting) return;
+        if (pinValue.length < minSubmit) {
+          showError(minSubmit === maxDigits
+            ? 'Enter your ' + minSubmit + '-digit PIN.'
+            : 'PIN must be ' + minSubmit + ' to ' + maxDigits + ' digits.');
+          return;
+        }
+
+        if (opts.validator) {
+          submitting = true;
+          refreshState();
+          let result;
+          try {
+            result = await opts.validator(pinValue);
+          } catch (e) {
+            submitting = false;
+            refreshState();
+            showError('Verification failed.');
+            return;
+          }
+
+          if (result && result.ok === false) {
+            showError(result.error || 'Incorrect PIN.');
+            setTimeout(() => {
+              pinValue = '';
+              submitting = false;
+              refreshState();
+              clearError();
+            }, 800);
+            return;
+          }
+
+          submitting = false;
+          refreshState();
+        }
+
+        const finalPin = pinValue;
+        close();
+        finish(finalPin);
+      }
+
+      function close() {
+        if (closed) return;
+        closed = true;
+        el.classList.remove('open');
+        document.removeEventListener('keydown', onKeydown);
+        setTimeout(() => el.remove(), 280);
+      }
+
+      function cancel() {
+        close();
+        finish(null);
+      }
+
+      /* ---- Numpad clicks ---- */
+      numpad.addEventListener('click', (e) => {
+        if (submitting) return;
+
+        const numBtn = e.target.closest('[data-num]');
+        if (numBtn) {
+          if (pinValue.length < maxDigits) {
+            pinValue += numBtn.dataset.num;
+            refreshState();
+            clearError();
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-pin-del]');
+        if (delBtn) {
+          pinValue = pinValue.slice(0, -1);
+          refreshState();
+          clearError();
+          return;
+        }
+
+        const subBtn = e.target.closest('[data-pin-submit]');
+        if (subBtn) { submit(); return; }
       });
 
-      sheet.el.addEventListener('click', (e) => { if (e.target === sheet.el) done(null); });
+      /* ---- Cancel triggers ---- */
+      $$('[data-pin-cancel]', el).forEach(btn => btn.addEventListener('click', cancel));
+      el.addEventListener('click', (e) => { if (e.target === el) cancel(); });
+
+      /* ---- Keyboard ---- */
+      function onKeydown(e) {
+        if (submitting) return;
+        if (e.key >= '0' && e.key <= '9') {
+          if (pinValue.length < maxDigits) {
+            pinValue += e.key;
+            refreshState();
+            clearError();
+          }
+          e.preventDefault();
+        } else if (e.key === 'Backspace') {
+          pinValue = pinValue.slice(0, -1);
+          refreshState();
+          clearError();
+          e.preventDefault();
+        } else if (e.key === 'Enter') {
+          if (pinValue.length >= minSubmit) submit();
+          e.preventDefault();
+        } else if (e.key === 'Escape') {
+          cancel();
+          e.preventDefault();
+        }
+      }
+      document.addEventListener('keydown', onKeydown);
+
+      refreshState();
     });
   }
 
@@ -5239,13 +6028,14 @@
     const pin1 = await promptPin('Create PIN', 'Choose a 4–6 digit code to lock DocVault.', 'Continue');
     if (!pin1) return;
 
-    const pin2 = await promptPin('Confirm PIN', 'Enter the same PIN again.', 'Enable');
+    const pin2 = await promptPin('Confirm PIN', 'Enter the same PIN again.', 'Enable', {
+      length: pin1.length,
+      validator: async (pin) => {
+        if (pin !== pin1) return { ok: false, error: 'PINs did not match. Try again.' };
+        return { ok: true };
+      }
+    });
     if (!pin2) return;
-
-    if (pin1 !== pin2) {
-      toast('PINs did not match. Try again.', 'error');
-      return;
-    }
 
     toast('Securing…', 'info', 1200);
     await new Promise(r => setTimeout(r, 30));
@@ -5253,7 +6043,7 @@
     const salt = randomSalt();
     const hash = await derivePinHashAsync(pin1, salt);
 
-    LS.set('pin', { salt: salt, hash: hash, iterations: PIN_ITERATIONS });
+    LS.set('pin', { salt: salt, hash: hash, iterations: PIN_ITERATIONS, length: pin1.length });
     LS.set('autoLock', LS.get('autoLock', 0));
 
     toast('PIN lock enabled', 'success');
@@ -5261,39 +6051,79 @@
   }
 
   async function changePin() {
-    const current = await promptPin('Current PIN', 'Enter your existing PIN.', 'Continue');
-    if (!current) return;
+    const existingCfg = getPinConfig();
+    const currentLen = existingCfg && existingCfg.length ? existingCfg.length : 6;
 
-    const cfg = getPinConfig();
-    const currentHash = cfg ? await derivePinHashAsync(current, cfg.salt) : '';
-    if (!cfg || currentHash !== cfg.hash) {
-      toast('Incorrect PIN', 'error');
-      return;
-    }
+    const current = await promptPin('Current PIN', 'Enter your existing PIN.', 'Continue', {
+      length: currentLen,
+      validator: async (pin) => {
+        const cfg = getPinConfig();
+        if (!cfg) return { ok: false, error: 'No PIN is configured.' };
+        const currentHash = await derivePinHashAsync(pin, cfg.salt);
+        if (currentHash !== cfg.hash) return { ok: false, error: 'Incorrect PIN. Try again.' };
+        return { ok: true };
+      }
+    });
+    if (!current) return;
 
     const pin1 = await promptPin('New PIN', 'Choose a new 4–6 digit code.', 'Continue');
     if (!pin1) return;
 
-    const pin2 = await promptPin('Confirm New PIN', 'Enter the new PIN again.', 'Save');
+    const pin2 = await promptPin('Confirm New PIN', 'Enter the new PIN again.', 'Save', {
+      length: pin1.length,
+      validator: async (pin) => {
+        if (pin !== pin1) return { ok: false, error: 'PINs did not match. Try again.' };
+        return { ok: true };
+      }
+    });
     if (!pin2) return;
-
-    if (pin1 !== pin2) {
-      toast('PINs did not match.', 'error');
-      return;
-    }
 
     const salt = randomSalt();
     const hash = await derivePinHashAsync(pin1, salt);
 
-    LS.set('pin', { salt: salt, hash: hash, iterations: PIN_ITERATIONS });
+    LS.set('pin', { salt: salt, hash: hash, iterations: PIN_ITERATIONS, length: pin1.length });
     toast('PIN updated', 'success');
     render();
   }
 
-  function disablePin() {
+  async function disablePin() {
+    const cfg = getPinConfig();
+
+    /* No PIN to disable — just clean up related settings */
+    if (!cfg) {
+      LS.remove('biometric');
+      LS.remove('bioCredId');
+      LS.remove('pinLockout');
+      render();
+      return;
+    }
+
+    const currentLen = cfg.length || 6;
+
+    const entered = await promptPin(
+      'Turn off PIN lock',
+      'Enter your current PIN to confirm.',
+      'Turn Off',
+      {
+        length: currentLen,
+        validator: async (pin) => {
+          const c = getPinConfig();
+          if (!c) return { ok: false, error: 'No PIN is configured.' };
+          const h = await derivePinHashAsync(pin, c.salt);
+          if (h !== c.hash) return { ok: false, error: 'Incorrect PIN. Try again.' };
+          return { ok: true };
+        }
+      }
+    );
+
+    /* User cancelled the prompt — keep PIN enabled */
+    if (!entered) return;
+
+    /* Correct PIN — disable everything related to PIN + biometric */
     LS.remove('pin');
     LS.remove('biometric');
     LS.remove('bioCredId');
+    LS.remove('pinLockout');
     toast('PIN lock disabled', 'success');
     render();
   }
@@ -5475,6 +6305,58 @@
     }
   });
 
+  /* =========================================================
+     ANTI-CAPTURE DETERRENTS
+     ========================================================= */
+
+  /* Block dragging of images */
+  document.addEventListener('dragstart', (e) => {
+    if (e.target.closest('img')) e.preventDefault();
+  });
+
+  /* Block screenshot / print / save shortcuts */
+  document.addEventListener('keydown', (e) => {
+    /* Print Screen key */
+    if (e.key === 'PrintScreen') {
+      e.preventDefault();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('').catch(() => {});
+        }
+      } catch (err) {}
+      toast('Screenshots are not permitted in DocVault', 'info', 2200);
+      return;
+    }
+
+    const key = (e.key || '').toUpperCase();
+
+    /* Ctrl/Cmd + P — print */
+    if ((e.ctrlKey || e.metaKey) && key === 'P') {
+      e.preventDefault();
+      toast('Printing is disabled', 'info', 1800);
+      return;
+    }
+
+    /* Ctrl/Cmd + S — save page */
+    if ((e.ctrlKey || e.metaKey) && key === 'S') {
+      e.preventDefault();
+      return;
+    }
+
+    /* Ctrl/Cmd + Shift + S — screenshot shortcut on some setups */
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'S') {
+      e.preventDefault();
+      toast('Screenshots are not permitted in DocVault', 'info', 2200);
+      return;
+    }
+
+    /* macOS Cmd + Shift + 3 / 4 / 5 — cannot be intercepted,
+       but make the attempt visible */
+    if (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(e.key)) {
+      toast('Screenshots are not permitted in DocVault', 'info', 2200);
+    }
+  }, { capture: true });
+
   /* Keyboard accessibility for card elements */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -5530,6 +6412,19 @@
     } else if (hiddenAt && (Date.now() - hiddenAt) > autoLock * 60000) {
       showLock();
     }
+  });
+
+  /* =========================================================
+     24b. FOCUS-LOSS PRIVACY BLUR
+     ========================================================= */
+
+  window.addEventListener('blur', () => {
+    if (LS.get('hidePreviews', false) || hasPin()) {
+      document.body.classList.add('privacy-blur');
+    }
+  });
+  window.addEventListener('focus', () => {
+    document.body.classList.remove('privacy-blur');
   });
 
   /* =========================================================
